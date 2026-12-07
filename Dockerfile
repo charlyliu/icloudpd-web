@@ -4,10 +4,20 @@ ARG VERSION
 
 # curl is used by HEALTHCHECK; gosu drops root -> appuser in the entrypoint.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl gosu \
+ && apt-get install -y --no-install-recommends curl gosu make nodejs npm \
  && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir "icloudpd-web==${VERSION}"
+RUN pip install uv
+
+
+COPY . /tmp/
+
+RUN echo $(ls -1 /tmp)
+
+RUN cd /tmp && sed -i '/^\[tool.hatch.build.targets.wheel.force-include\]/,/^$/d' pyproject.toml && make build
+
+
+RUN pip install --no-cache-dir /tmp/
 
 # Install entrypoint with execute bit BEFORE switching to non-root user.
 COPY docker-entrypoint.sh /usr/local/bin/
