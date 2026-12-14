@@ -59,6 +59,7 @@ ALLOWED_ICLOUDPD_KEYS: frozenset[str] = frozenset(
         "use_os_locale",
         "watch_with_interval",
         "threads_num",
+        "ignore_indexing_state",
     }
 )
 

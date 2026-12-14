@@ -85,6 +85,7 @@ export function defaultFormPolicy(): FormPolicy {
     skip_videos: false,
     skip_photos: false,
     skip_live_photos: false,
+    ignore_indexing_state: false,
     threads_num: null,
     skip_created_before: null,
     skip_created_after: null,

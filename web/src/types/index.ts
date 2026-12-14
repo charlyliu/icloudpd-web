@@ -32,6 +32,7 @@ export interface Policy {
   skip_videos: boolean;
   skip_photos: boolean;
   skip_live_photos: boolean;
+  ignore_indexing_state: boolean;
 
   // Thread options
   threads_num: number | null;

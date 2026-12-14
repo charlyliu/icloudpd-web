@@ -50,6 +50,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--size", action="append")
     p.add_argument("--skip-videos", action="store_true")
     p.add_argument("--skip-live-photos", action="store_true")
+    p.add_argument("--ignore-indexing-state", action="store_true")
     p.add_argument("--auth-only", action="store_true")
     p.add_argument("--recent", type=int)
     p.add_argument("--until-found", type=int)

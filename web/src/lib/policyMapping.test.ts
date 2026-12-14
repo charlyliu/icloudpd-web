@@ -83,6 +83,22 @@ describe("fromPolicyView", () => {
 });
 
 describe("toBackendPolicy", () => {
+  it("forwards ignore_indexing_state into icloudpd", () => {
+    const form: FormPolicy = {
+      ...defaultFormPolicy(),
+      name: "p",
+      ignore_indexing_state: true,
+    };
+    expect(toBackendPolicy(form).icloudpd).toMatchObject({
+      ignore_indexing_state: true,
+    });
+  });
+
+  it("defaults ignore_indexing_state to false", () => {
+    expect(defaultFormPolicy().ignore_indexing_state).toBe(false);
+    expect(fromPolicyView(baseView).ignore_indexing_state).toBe(false);
+  });
+
   it("splits icloudpd fields from meta", () => {
     const form: FormPolicy = {
       ...defaultFormPolicy(),

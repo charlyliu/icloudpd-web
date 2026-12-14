@@ -25,10 +25,7 @@ import {
 import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 import type { PolicyView } from "@/types/api";
 import { ApiError } from "@/api/client";
-import {
-  useUpsertPolicy,
-  useSetPolicyPassword,
-} from "@/hooks/usePolicies";
+import { useUpsertPolicy, useSetPolicyPassword } from "@/hooks/usePolicies";
 import { pushError, pushSuccess } from "@/store/toastStore";
 import {
   FormPolicy,
@@ -71,6 +68,12 @@ export function EditPolicyModal({
   const update = <K extends keyof FormPolicy>(key: K, value: FormPolicy[K]) =>
     setFormData((prev) => ({ ...prev, [key]: value }));
 
+  // icloudpd refuses --ignore-indexing-state with any deleting option.
+  const deleteConfigured =
+    formData.auto_delete ||
+    formData.keep_icloud_recent_days !== null ||
+    Boolean((formData as unknown as Record<string, unknown>)["delete_after_download"]);
+
   const handleSave = async () => {
     setNameError(null);
     try {
@@ -93,9 +96,7 @@ export function EditPolicyModal({
         }
       }
       pushSuccess(
-        isEditing
-          ? `Policy "${formData.name}" saved`
-          : `Policy "${formData.name}" created`
+        isEditing ? `Policy "${formData.name}" saved` : `Policy "${formData.name}" created`
       );
       onClose();
     } catch (err) {
@@ -120,23 +121,13 @@ export function EditPolicyModal({
       scrollBehavior="inside"
     >
       <ModalOverlay backdropFilter="blur(4px)" />
-      <ModalContent
-        maxW="800px"
-        w="90%"
-        bg="white"
-        borderRadius="2xl"
-        boxShadow="xl"
-      >
+      <ModalContent maxW="800px" w="90%" bg="white" borderRadius="2xl" boxShadow="xl">
         <ModalHeader fontFamily="Inter, sans-serif">
           {isEditing ? "Edit Policy" : "New Policy"}
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody pb={6}>
-          <VStack
-            spacing={4}
-            align="stretch"
-            divider={<Box h="1px" bg="gray.100" />}
-          >
+          <VStack spacing={4} align="stretch" divider={<Box h="1px" bg="gray.100" />}>
             {/* Basic Settings */}
             <Box>
               <Text fontSize="lg" fontWeight="semibold" mb={4}>
@@ -158,16 +149,11 @@ export function EditPolicyModal({
                       maxW="300px"
                     />
                   </FieldWithInfo>
-                  {nameError && (
-                    <FormErrorMessage>{nameError}</FormErrorMessage>
-                  )}
+                  {nameError && <FormErrorMessage>{nameError}</FormErrorMessage>}
                 </FormControl>
 
                 <FormControl isRequired>
-                  <FieldWithInfo
-                    label="iCloud Username"
-                    info="Your iCloud account email address"
-                  >
+                  <FieldWithInfo label="iCloud Username" info="Your iCloud account email address">
                     <Input
                       value={formData.username}
                       onChange={(e) => update("username", e.target.value)}
@@ -203,15 +189,11 @@ export function EditPolicyModal({
                         type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder={
-                          formData.has_password ? "(stored)" : "Enter password"
-                        }
+                        placeholder={formData.has_password ? "(stored)" : "Enter password"}
                       />
                       <InputRightElement>
                         <IconButton
-                          aria-label={
-                            showPassword ? "Hide password" : "Show password"
-                          }
+                          aria-label={showPassword ? "Hide password" : "Show password"}
                           icon={showPassword ? <ViewOffIcon /> : <ViewIcon />}
                           variant="ghost"
                           onClick={() => setShowPassword(!showPassword)}
@@ -260,9 +242,7 @@ export function EditPolicyModal({
                   >
                     <Input
                       value={formData.timezone ?? ""}
-                      onChange={(e) =>
-                        update("timezone", e.target.value || null)
-                      }
+                      onChange={(e) => update("timezone", e.target.value || null)}
                       maxW="200px"
                       placeholder="server timezone"
                       isDisabled={!formData.enabled}
@@ -279,15 +259,10 @@ export function EditPolicyModal({
                   <Box pl={10}>
                     <VStack spacing={3} align="stretch">
                       <FormControl isRequired>
-                        <FieldWithInfo
-                          label="S3 Bucket"
-                          info="Name of the S3 bucket to upload to."
-                        >
+                        <FieldWithInfo label="S3 Bucket" info="Name of the S3 bucket to upload to.">
                           <Input
                             value={formData.aws_bucket}
-                            onChange={(e) =>
-                              update("aws_bucket", e.target.value)
-                            }
+                            onChange={(e) => update("aws_bucket", e.target.value)}
                             maxW="300px"
                           />
                         </FieldWithInfo>
@@ -299,9 +274,7 @@ export function EditPolicyModal({
                         >
                           <Input
                             value={formData.aws_prefix}
-                            onChange={(e) =>
-                              update("aws_prefix", e.target.value)
-                            }
+                            onChange={(e) => update("aws_prefix", e.target.value)}
                             maxW="300px"
                           />
                         </FieldWithInfo>
@@ -313,9 +286,7 @@ export function EditPolicyModal({
                         >
                           <Input
                             value={formData.aws_region}
-                            onChange={(e) =>
-                              update("aws_region", e.target.value)
-                            }
+                            onChange={(e) => update("aws_region", e.target.value)}
                             maxW="200px"
                           />
                         </FieldWithInfo>
@@ -327,9 +298,7 @@ export function EditPolicyModal({
                         >
                           <Input
                             value={formData.aws_access_key_id}
-                            onChange={(e) =>
-                              update("aws_access_key_id", e.target.value)
-                            }
+                            onChange={(e) => update("aws_access_key_id", e.target.value)}
                             maxW="300px"
                           />
                         </FieldWithInfo>
@@ -342,9 +311,7 @@ export function EditPolicyModal({
                           <Input
                             type="password"
                             value={formData.aws_secret_access_key}
-                            onChange={(e) =>
-                              update("aws_secret_access_key", e.target.value)
-                            }
+                            onChange={(e) => update("aws_secret_access_key", e.target.value)}
                             maxW="300px"
                           />
                         </FieldWithInfo>
@@ -360,9 +327,7 @@ export function EditPolicyModal({
                   >
                     <Select
                       value={formData.domain}
-                      onChange={(e) =>
-                        update("domain", e.target.value as "com" | "cn")
-                      }
+                      onChange={(e) => update("domain", e.target.value as "com" | "cn")}
                       maxW="100px"
                     >
                       <option value="com">com</option>
@@ -379,10 +344,7 @@ export function EditPolicyModal({
                 Download Options
               </Text>
               <VStack spacing={4} align="stretch">
-                <AlbumField
-                  value={formData.album}
-                  onChange={(value) => update("album", value)}
-                />
+                <AlbumField value={formData.album} onChange={(value) => update("album", value)} />
                 <FormControl>
                   <FieldWithInfo
                     label="Library"
@@ -391,10 +353,7 @@ export function EditPolicyModal({
                     <Select
                       value={formData.library_kind}
                       onChange={(e) =>
-                        update(
-                          "library_kind",
-                          e.target.value as "personal" | "shared"
-                        )
+                        update("library_kind", e.target.value as "personal" | "shared")
                       }
                       maxW="200px"
                     >
@@ -411,9 +370,7 @@ export function EditPolicyModal({
                   >
                     <Input
                       value={formData.folder_structure}
-                      onChange={(e) =>
-                        update("folder_structure", e.target.value)
-                      }
+                      onChange={(e) => update("folder_structure", e.target.value)}
                       maxW="200px"
                     />
                   </FieldWithInfo>
@@ -424,13 +381,7 @@ export function EditPolicyModal({
                   onChange={(value) =>
                     update(
                       "size",
-                      value as (
-                        | "original"
-                        | "medium"
-                        | "thumb"
-                        | "adjusted"
-                        | "alternative"
-                      )[]
+                      value as ("original" | "medium" | "thumb" | "adjusted" | "alternative")[]
                     )
                   }
                 />
@@ -443,10 +394,7 @@ export function EditPolicyModal({
                     <NumberInput
                       value={formData.recent || ""}
                       onChange={(valueString) =>
-                        update(
-                          "recent",
-                          valueString === "" ? null : parseInt(valueString)
-                        )
+                        update("recent", valueString === "" ? null : parseInt(valueString))
                       }
                       min={0}
                       maxW="100px"
@@ -464,10 +412,7 @@ export function EditPolicyModal({
                     <NumberInput
                       value={formData.until_found || ""}
                       onChange={(valueString) =>
-                        update(
-                          "until_found",
-                          valueString === "" ? null : parseInt(valueString)
-                        )
+                        update("until_found", valueString === "" ? null : parseInt(valueString))
                       }
                       min={0}
                       maxW="100px"
@@ -496,11 +441,33 @@ export function EditPolicyModal({
                   >
                     <Switch
                       isChecked={formData.skip_live_photos}
-                      onChange={(e) =>
-                        update("skip_live_photos", e.target.checked)
-                      }
+                      onChange={(e) => update("skip_live_photos", e.target.checked)}
                     />
                   </FieldWithInfo>
+                </FormControl>
+
+                <FormControl>
+                  <FieldWithInfo
+                    label="Ignore Indexing State"
+                    info="Continue with a warning when iCloud keeps reporting the library as still indexing. The download may be incomplete. Cannot be combined with options that delete (Auto Delete, Delete from iCloud after download)."
+                  >
+                    <Switch
+                      isChecked={formData.ignore_indexing_state}
+                      isDisabled={deleteConfigured && !formData.ignore_indexing_state}
+                      onChange={(e) => update("ignore_indexing_state", e.target.checked)}
+                    />
+                  </FieldWithInfo>
+                  {deleteConfigured && (
+                    <Text
+                      fontSize="sm"
+                      color={formData.ignore_indexing_state ? "red.500" : "gray.500"}
+                      mt={1}
+                    >
+                      {formData.ignore_indexing_state
+                        ? "Saving will be rejected: turn this off or disable the delete options."
+                        : "Unavailable while a delete option is enabled."}
+                    </Text>
+                  )}
                 </FormControl>
 
                 <FormControl>
@@ -523,9 +490,7 @@ export function EditPolicyModal({
                     <Input
                       type="date"
                       value={formData.skip_created_before ?? ""}
-                      onChange={(e) =>
-                        update("skip_created_before", e.target.value || null)
-                      }
+                      onChange={(e) => update("skip_created_before", e.target.value || null)}
                       maxW="160px"
                     />
                   </FieldWithInfo>
@@ -539,9 +504,7 @@ export function EditPolicyModal({
                     <Input
                       type="date"
                       value={formData.skip_created_after ?? ""}
-                      onChange={(e) =>
-                        update("skip_created_after", e.target.value || null)
-                      }
+                      onChange={(e) => update("skip_created_after", e.target.value || null)}
                       maxW="160px"
                     />
                   </FieldWithInfo>
@@ -555,10 +518,7 @@ export function EditPolicyModal({
                     <NumberInput
                       value={formData.threads_num ?? ""}
                       onChange={(valueString) =>
-                        update(
-                          "threads_num",
-                          valueString === "" ? null : parseInt(valueString)
-                        )
+                        update("threads_num", valueString === "" ? null : parseInt(valueString))
                       }
                       min={1}
                       maxW="100px"
@@ -632,11 +592,7 @@ export function EditPolicyModal({
                 }
                 icloudDeleteConfigured={
                   formData.keep_icloud_recent_days !== null ||
-                  Boolean(
-                    (formData as unknown as Record<string, unknown>)[
-                      "delete_after_download"
-                    ]
-                  )
+                  Boolean((formData as unknown as Record<string, unknown>)["delete_after_download"])
                 }
               />
             </Box>
@@ -667,10 +623,7 @@ export function EditPolicyModal({
                     <Select
                       value={formData.log_level}
                       onChange={(e) =>
-                        update(
-                          "log_level",
-                          e.target.value as "debug" | "info" | "error"
-                        )
+                        update("log_level", e.target.value as "debug" | "info" | "error")
                       }
                       maxW="200px"
                     >

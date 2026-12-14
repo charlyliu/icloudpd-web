@@ -156,6 +156,29 @@ class Policy(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _ignore_indexing_vs_delete(self) -> Policy:
+        """Reject ignore_indexing_state combined with any deleting option.
+
+        With the flag, icloudpd may continue on an incomplete listing; it
+        refuses (exit 2) to combine that with deletions, so catch it at save
+        time rather than failing every scheduled run.
+        """
+        if not self.icloudpd.get("ignore_indexing_state"):
+            return self
+        if (
+            self.icloudpd.get("auto_delete")
+            or self.icloudpd.get("delete_after_download")
+            or self.icloudpd.get("keep_icloud_recent_days") is not None
+        ):
+            raise ValueError(
+                "ignore_indexing_state cannot be combined with auto_delete, "
+                "delete_after_download or keep_icloud_recent_days: the listing "
+                "may be incomplete, so icloudpd refuses to delete anything. "
+                "Turn off Ignore Indexing State or the delete options."
+            )
+        return self
+
+    @model_validator(mode="after")
     def _migrate_library(self) -> Policy:
         """Back-compat: map legacy icloudpd.library strings onto library_kind.
 

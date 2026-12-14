@@ -4,6 +4,9 @@ username = "demo@gmail.com"
 directory = "~/Photos/Test"
 album = "All Photos"
 library = "Personal Library"
+# Continue when iCloud keeps reporting the library as still indexing.
+# Cannot be combined with auto_delete / delete_after_download / keep_icloud_recent_days.
+# ignore_indexing_state = false
 
 
 [[policy]]

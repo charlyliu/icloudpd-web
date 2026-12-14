@@ -168,3 +168,11 @@ def test_build_argv_multi_size() -> None:
     assert len(size_indices) == 2
     assert argv[size_indices[0] + 1] == "original"
     assert argv[size_indices[1] + 1] == "medium"
+
+
+def test_build_argv_ignore_indexing_state_emitted() -> None:
+    assert "--ignore-indexing-state" in build_argv(_p({"ignore_indexing_state": True}))
+
+
+def test_build_argv_ignore_indexing_state_omitted_when_false() -> None:
+    assert "--ignore-indexing-state" not in build_argv(_p({"ignore_indexing_state": False}))
