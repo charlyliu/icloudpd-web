@@ -137,3 +137,26 @@ def test_delete_after_download_ok_without_filters() -> None:
 def test_filters_ok_without_icloud_delete() -> None:
     p = Policy(**_valid_kwargs(filters={"file_suffixes": [".heic"]}))
     assert p.filters.file_suffixes == [".heic"]
+
+
+@pytest.mark.parametrize(
+    "delete_opt",
+    [
+        {"auto_delete": True},
+        {"delete_after_download": True},
+        {"keep_icloud_recent_days": 0},
+    ],
+)
+def test_ignore_indexing_state_rejected_with_delete_option(delete_opt: dict) -> None:
+    with pytest.raises(ValidationError, match="ignore_indexing_state cannot be combined"):
+        Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": True, **delete_opt}))
+
+
+def test_ignore_indexing_state_ok_without_delete_options() -> None:
+    p = Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": True, "auto_delete": False}))
+    assert p.icloudpd["ignore_indexing_state"] is True
+
+
+def test_ignore_indexing_state_false_allows_delete_options() -> None:
+    p = Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": False, "auto_delete": True}))
+    assert p.icloudpd["auto_delete"] is True

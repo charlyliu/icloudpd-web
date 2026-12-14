@@ -31,6 +31,7 @@ REQUIRED_FLAGS = [
     "--size",
     "--skip-videos",
     "--skip-live-photos",
+    "--ignore-indexing-state",
     "--auth-only",
     "--recent",
     "--until-found",

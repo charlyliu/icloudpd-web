@@ -40,6 +40,8 @@ REPRESENTATIVE_ICLOUDPD_CONFIG: dict[str, object] = {
     "skip_videos": True,
     "skip_photos": True,
     "skip_live_photos": True,
+    # True is rejected alongside the delete options above; audited separately.
+    "ignore_indexing_state": False,
     "auto_delete": True,
     "keep_icloud_recent_days": 30,
     "dry_run": True,
@@ -80,6 +82,19 @@ def test_build_argv_emits_only_real_flags(real_icloudpd_flags: set[str]) -> None
         f"{sorted(invalid)}. Either the UI field is a dead remnant, or "
         f"icloudpd has renamed/removed the flag upstream."
     )
+
+
+def test_ignore_indexing_state_is_real_flag(real_icloudpd_flags: set[str]) -> None:
+    policy = Policy(
+        name="p",
+        username="u@icloud.com",
+        directory="/tmp/p",
+        cron="0 * * * *",
+        enabled=True,
+        icloudpd={"ignore_indexing_state": True},
+    )
+    assert "--ignore-indexing-state" in build_argv(policy)
+    assert "--ignore-indexing-state" in real_icloudpd_flags
 
 
 def test_filters_do_not_leak_into_build_argv() -> None:

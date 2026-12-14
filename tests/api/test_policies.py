@@ -334,3 +334,18 @@ def test_put_create_only_rejects_duplicate(client: TestClient) -> None:
     r3 = client.put("/policies/a", json=changed)
     assert r3.status_code == 200
     assert client.get("/policies/a").json()["directory"] == "/tmp/other"
+
+
+def test_put_ignore_indexing_state_roundtrips(client: TestClient) -> None:
+    body = _policy_body()
+    body["icloudpd"] = {"ignore_indexing_state": True}
+    assert client.put("/policies/a", json=body).status_code == 200
+    assert client.get("/policies/a").json()["icloudpd"]["ignore_indexing_state"] is True
+
+
+def test_put_ignore_indexing_state_with_delete_rejected(client: TestClient) -> None:
+    body = _policy_body()
+    body["icloudpd"] = {"ignore_indexing_state": True, "auto_delete": True}
+    r = client.put("/policies/a", json=body)
+    assert r.status_code == 422
+    assert client.get("/policies/a").status_code == 404
